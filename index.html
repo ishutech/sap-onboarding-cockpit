@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAP SuccessFactors — Onboarding Readiness Cockpit</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --sap-shell: #1d232a;
+        --sap-tile: #242b35;
+        --sap-border: #384250;
+        --sap-brand: #0070f2;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+          Roboto, sans-serif;
+        background-color: #12171d;
+        color: #e2e8f0;
+      }
+      .font-mono {
+        font-family: 'JetBrains Mono', monospace;
+      }
+
+      .fiori-shell-header {
+        background: linear-gradient(180deg, #1f2733 0%, #171d26 100%);
+        border-bottom: 1px solid #333f50;
+      }
+      .fiori-panel {
+        background-color: #1c222b;
+        border: 1px solid #2f3846;
+        border-radius: 8px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        transition: all 0.2s ease-in-out;
+      }
+      .fiori-panel:hover {
+        border-color: #455367;
+      }
+      .tab-selected {
+        border-bottom: 3px solid #0070f2;
+        color: #ffffff !important;
+        font-weight: 700;
+      }
+
+      .pulse-sla {
+        animation: slaAlertPulse 1.8s infinite;
+      }
+      @keyframes slaAlertPulse {
+        0%,
+        100% {
+          border-color: rgba(233, 115, 12, 0.3);
+          box-shadow: 0 0 0 0 rgba(233, 115, 12, 0.2);
+        }
+        50% {
+          border-color: rgba(233, 115, 12, 0.9);
+          box-shadow: 0 0 14px 2px rgba(233, 115, 12, 0.35);
+        }
+      }
+
+      input[type='range'] {
+        -webkit-appearance: none;
+        background: #2a3442;
+        border-radius: 9999px;
+        height: 6px;
+      }
+      input[type='range']::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #0070f2;
+        cursor: pointer;
+        border: 2px solid #ffffff;
+        box-shadow: 0 0 8px rgba(0, 112, 242, 0.6);
+        transition: transform 0.1s ease;
+      }
+      input[type='range']::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white pb-8"
+  >
+    <!-- SHELL HEADER -->
+    <header
+      class="fiori-shell-header px-6 py-2.5 flex items-center justify-between shadow-xl sticky top-0 z-40"
+    >
+      <div class="flex items-center space-x-4">
+        <div
+          class="flex items-center space-x-2 bg-[#0070f2] text-white font-extrabold text-[11px] px-2.5 py-1 rounded shadow-sm"
+        >
+          <i class="fa-solid fa-users-gear text-xs"></i>
+          <span class="tracking-widest">SAP SUCCESSFACTORS</span>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-sm font-bold text-white tracking-tight">
+              Onboarding Readiness & Day-One Clearance Cockpit
+            </h1>
+            <span
+              class="text-[10px] bg-slate-800 text-blue-400 font-mono px-2 py-0.5 rounded border border-slate-700 font-semibold"
+            >
+              ONB 2.0 / App: H2R-ONB08
+            </span>
+            <span
+              class="text-[10px] bg-emerald-950 text-emerald-300 font-mono px-2 py-0.5 rounded border border-emerald-800 flex items-center gap-1.5 font-semibold"
+            >
+              <span
+                class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"
+              ></span>
+              Live EC Interface
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            Hire to Retire (H2R) Execution • Cross-Department Provisioning &
+            Gating Engine
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <nav class="flex bg-[#141920] p-1 rounded-lg border border-[#2f3846]">
+          <button
+            id="nav-worklist"
+            onclick="setActiveWorkspace('WORKLIST')"
+            class="text-xs px-3.5 py-1.5 rounded font-bold transition flex items-center gap-2 bg-[#0070f2] text-white shadow"
+          >
+            <i class="fa-solid fa-list-check text-[11px]"></i> Cohort Worklist
+            (<span id="badge-open-orders">15</span>)
+          </button>
+          <button
+            id="nav-simulation"
+            onclick="setActiveWorkspace('SIMULATION')"
+            class="text-xs px-3.5 py-1.5 rounded font-bold transition flex items-center gap-2 text-slate-300 hover:text-white"
+          >
+            <i class="fa-solid fa-sliders text-[11px]"></i> What-If Modeler
+          </button>
+          <button
+            id="nav-analytics"
+            onclick="setActiveWorkspace('ANALYTICS')"
+            class="text-xs px-3.5 py-1.5 rounded font-bold transition flex items-center gap-2 text-slate-300 hover:text-white"
+          >
+            <i class="fa-solid fa-chart-pie text-[11px]"></i> Executive
+            Analytics
+          </button>
+        </nav>
+
+        <div
+          class="flex items-center space-x-2 pl-2 border-l border-slate-700 text-xs"
+        >
+          <div
+            class="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-600 to-cyan-600 border border-blue-400 flex items-center justify-center font-bold text-white text-[10px]"
+          >
+            HR
+          </div>
+          <div class="hidden md:block text-left leading-tight">
+            <div class="font-bold text-slate-200">Onboarding Lead</div>
+            <div class="text-[10px] text-slate-400">Global Talent Ops</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- NOTIFICATION CONTAINER -->
+    <div
+      id="toast"
+      class="hidden fixed bottom-6 right-6 z-50 px-5 py-3.5 rounded-xl shadow-2xl text-xs font-bold border flex items-center gap-3 transition-all duration-300"
+    >
+      <i id="toast-icon" class="text-base"></i>
+      <span id="toast-text"></span>
+    </div>
+
+    <!-- ESCALATION MODAL -->
+    <div
+      id="escalate-modal"
+      class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-[#1c222b] border border-[#2f3846] rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4"
+      >
+        <div
+          class="flex items-center justify-between border-b border-slate-700 pb-3"
+        >
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+            Escalate Onboarding Bottleneck
+          </h3>
+          <button
+            onclick="closeEscalateDialog()"
+            class="text-slate-400 hover:text-white"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1"
+              >Target Escalation Department</label
+            >
+            <select
+              id="modal-escalate-dept"
+              class="w-full bg-[#12171d] border border-slate-700 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-amber-500 font-medium"
+            >
+              <option value="IT Hardware Provisioning">
+                IT Hardware Provisioning Depot
+              </option>
+              <option value="HR Legal & Compliance">
+                HR Statutory Compliance Team
+              </option>
+              <option value="Facilities Physical Security">
+                Facilities Physical Security Office
+              </option>
+              <option value="Hiring Department Manager">
+                Hiring Department Executive Manager
+              </option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1"
+              >Escalation Rationale & Priority Note</label
+            >
+            <textarea
+              id="modal-escalate-notes"
+              rows="3"
+              placeholder="Enter reason for expedited priority dispatch..."
+              class="w-full bg-[#12171d] border border-slate-700 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-amber-500"
+            ></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-700">
+          <button
+            onclick="closeEscalateDialog()"
+            class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg text-xs font-bold"
+          >
+            Cancel
+          </button>
+          <button
+            onclick="commitEscalation()"
+            class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-bold flex items-center gap-2 shadow-lg shadow-amber-900/40"
+          >
+            <i class="fa-solid fa-paper-plane"></i> Dispatch Escalation
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRIMARY WORKSPACE -->
+    <main class="flex-1 p-6 max-w-7xl w-full mx-auto space-y-6">
+      <!-- KPI SUMMARY TILES -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="fiori-panel p-4">
+          <div
+            class="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider mb-2"
+          >
+            <span>Day-One Readiness Rate</span>
+            <i class="fa-solid fa-circle-check text-blue-400"></i>
+          </div>
+          <div id="kpi-readiness-rate" class="text-2xl font-black text-white">
+            53.3%
+          </div>
+          <div
+            id="kpi-cleared-count"
+            class="text-xs text-emerald-400 mt-1 flex items-center gap-1.5 font-semibold"
+          >
+            <i class="fa-solid fa-user-check"></i> 8 of 15 hires fully ready
+          </div>
+        </div>
+
+        <div class="fiori-panel p-4 pulse-sla border-amber-500/40">
+          <div
+            class="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider mb-2"
+          >
+            <span>At-Risk Hires (&le; 5 Days)</span>
+            <i class="fa-solid fa-clock text-amber-400"></i>
+          </div>
+          <div id="kpi-atrisk-count" class="text-2xl font-black text-amber-400">
+            8 Hires
+          </div>
+          <div class="text-xs text-amber-300 mt-1 font-medium">
+            Pending mandatory gating tasks
+          </div>
+        </div>
+
+        <div class="fiori-panel p-4">
+          <div
+            class="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider mb-2"
+          >
+            <span>IT Provisioning Backlog</span>
+            <i class="fa-solid fa-laptop text-rose-400"></i>
+          </div>
+          <div id="kpi-it-backlog" class="text-2xl font-black text-rose-400">
+            9 Laptops
+          </div>
+          <div
+            class="text-xs text-slate-400 mt-1 flex items-center gap-1.5 font-semibold"
+          >
+            <i class="fa-solid fa-truck"></i> Courier tracking unconfirmed
+          </div>
+        </div>
+
+        <div class="fiori-panel p-4">
+          <div
+            class="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider mb-2"
+          >
+            <span>Time to Productivity Impact</span>
+            <i class="fa-solid fa-bolt text-indigo-400"></i>
+          </div>
+          <div class="text-2xl font-black text-indigo-400">-11.4 Days</div>
+          <div class="text-xs text-emerald-400 mt-1 font-bold">
+            +$1.7M Annual Idle Cost Saved
+          </div>
+        </div>
+      </div>
+
+      <!-- WORKLIST & S/4 OBJECT INSPECTOR -->
+      <div id="view-worklist" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- LEFT: COHORT WORKLIST TABLE -->
+        <section
+          class="lg:col-span-6 fiori-panel flex flex-col overflow-hidden"
+        >
+          <div
+            class="p-3.5 border-b border-[#2f3846] flex flex-wrap items-center justify-between gap-2.5 bg-[#171c24]"
+          >
+            <div class="relative flex-1 min-w-[180px]">
+              <i
+                class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"
+              ></i>
+              <input
+                id="search-input"
+                oninput="renderTable()"
+                type="text"
+                placeholder="Filter PERNR, Name, Dept..."
+                class="w-full bg-[#12171d] border border-[#2f3846] rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 font-medium"
+              />
+            </div>
+
+            <select
+              id="filter-risk"
+              onchange="renderTable()"
+              class="bg-[#12171d] border border-[#2f3846] text-xs text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-500 font-bold"
+            >
+              <option value="ALL">All Risk Classes</option>
+              <option value="LOW">Low Risk (Safe)</option>
+              <option value="MEDIUM">Medium Risk</option>
+              <option value="HIGH">High Risk</option>
+              <option value="CRITICAL">Critical Risk</option>
+            </select>
+          </div>
+
+          <div class="flex-1 overflow-y-auto max-h-[620px]">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead
+                class="bg-[#151a22] text-slate-400 uppercase tracking-wider sticky top-0 border-b border-[#2f3846] z-10 font-bold"
+              >
+                <tr>
+                  <th class="py-2.5 px-3">New Hire / PERNR</th>
+                  <th class="py-2.5 px-3 text-right">Start Date</th>
+                  <th class="py-2.5 px-2 text-center">Countdown</th>
+                  <th class="py-2.5 px-2 text-center">Gating Tasks</th>
+                  <th class="py-2.5 px-2 text-center">Risk Score</th>
+                  <th class="py-2.5 px-3 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody
+                id="orders-table-body"
+                class="divide-y divide-[#27303c]"
+              ></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- RIGHT: NEW HIRE ONBOARDING INSPECTOR -->
+        <section class="lg:col-span-6 space-y-4">
+          <div class="fiori-panel p-5 space-y-4">
+            <div
+              class="flex items-start justify-between border-b border-[#2f3846] pb-3"
+            >
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span
+                    id="detail-pernr"
+                    class="text-xs text-blue-400 font-mono font-bold tracking-wider"
+                    >E-10401</span
+                  >
+                  <span class="text-slate-500">•</span>
+                  <span id="detail-dept" class="text-xs text-slate-400"
+                    >Engineering</span
+                  >
+                </div>
+                <h2
+                  id="detail-name"
+                  class="text-base font-bold text-white leading-tight mt-0.5"
+                >
+                  Marcus Vance
+                </h2>
+                <p class="text-xs text-slate-400">
+                  Role:
+                  <strong id="detail-role" class="text-slate-200 font-medium"
+                    >Senior Cloud Architect</strong
+                  >
+                </p>
+              </div>
+              <div class="text-right">
+                <div
+                  id="detail-start-date"
+                  class="text-lg font-black text-white font-mono"
+                >
+                  2026-09-01
+                </div>
+                <span class="text-[11px] text-slate-400"
+                  >Days to Start:
+                  <strong
+                    id="detail-days-left"
+                    class="text-amber-400 font-mono font-bold"
+                    >7 Days</strong
+                  ></span
+                >
+              </div>
+            </div>
+
+            <div
+              class="border-b border-[#2f3846] flex space-x-4 text-xs font-semibold"
+            >
+              <button
+                id="detail-subtab-general"
+                onclick="setInspectorSubTab('GENERAL')"
+                class="pb-2 text-blue-400 tab-selected"
+              >
+                Mandatory Gates & AI
+              </button>
+              <button
+                id="detail-subtab-tasks"
+                onclick="setInspectorSubTab('TASKS')"
+                class="pb-2 text-slate-400 hover:text-slate-200"
+              >
+                Department Tasks Breakdown
+              </button>
+              <button
+                id="detail-subtab-profile"
+                onclick="setInspectorSubTab('PROFILE')"
+                class="pb-2 text-slate-400 hover:text-slate-200"
+              >
+                Employee Central Shell
+              </button>
+            </div>
+
+            <!-- SUBTAB: GENERAL & AI -->
+            <div id="subtab-view-general" class="space-y-4">
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-bold">
+                  <span id="detail-gate-label" class="text-slate-400"
+                    >Mandatory Gating Completion: 4 of 4 (100%)</span
+                  >
+                  <span id="detail-hub-label" class="text-slate-300 font-mono"
+                    >Hub: Dallas Hub</span
+                  >
+                </div>
+                <div
+                  class="w-full bg-[#12171d] h-3 rounded-full overflow-hidden border border-[#2f3846]"
+                >
+                  <div
+                    id="detail-progress-bar"
+                    class="h-full bg-emerald-500 transition-all duration-500 rounded-full"
+                    style="width: 100%"
+                  ></div>
+                </div>
+                <div
+                  class="flex justify-between text-[11px] text-slate-400 pt-0.5"
+                >
+                  <span
+                    >IT Hardware:
+                    <strong
+                      id="detail-it-status"
+                      class="text-emerald-400 font-bold"
+                      >DONE</strong
+                    ></span
+                  >
+                  <span
+                    >HR Compliance (I-9):
+                    <strong
+                      id="detail-hr-status"
+                      class="text-emerald-400 font-bold"
+                      >DONE</strong
+                    ></span
+                  >
+                </div>
+              </div>
+
+              <div
+                class="bg-gradient-to-br from-blue-950/60 via-[#18202a] to-indigo-950/60 border border-blue-500/40 p-4 rounded-xl shadow-inner space-y-3"
+              >
+                <div class="flex items-center justify-between">
+                  <span
+                    class="text-xs font-bold text-blue-300 uppercase tracking-wider flex items-center gap-1.5"
+                  >
+                    <i class="fa-solid fa-microchip text-blue-400"></i> Grounded
+                    AI Onboarding Risk Matrix
+                  </span>
+                  <span
+                    id="detail-ai-score"
+                    class="text-xs bg-blue-900 text-blue-200 px-2.5 py-0.5 rounded-full font-bold font-mono"
+                  >
+                    Risk: 12/100
+                  </span>
+                </div>
+
+                <div
+                  class="p-2.5 bg-[#12171d] rounded-lg border border-[#2f3846] flex items-center justify-between"
+                >
+                  <span class="text-xs text-slate-300 font-bold"
+                    >Prescribed Decision:</span
+                  >
+                  <span
+                    id="detail-ai-action"
+                    class="text-xs font-black px-3 py-1 rounded tracking-wider bg-emerald-600 text-white shadow"
+                  >
+                    CLEAR
+                  </span>
+                </div>
+
+                <div class="space-y-1 text-xs">
+                  <span
+                    class="text-[11px] font-bold text-slate-400 uppercase tracking-wider"
+                    >Verifiable Transactional Drivers:</span
+                  >
+                  <ul
+                    id="detail-ai-drivers"
+                    class="space-y-1 text-[11px] text-slate-300 list-disc list-inside"
+                  ></ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUBTAB: TASKS BREAKDOWN -->
+            <div id="subtab-view-tasks" class="hidden space-y-2 text-xs">
+              <div
+                class="bg-[#12171d] p-3 rounded-lg border border-[#2f3846] space-y-2"
+              >
+                <div class="flex items-center justify-between font-semibold">
+                  <span class="text-slate-300"
+                    ><i class="fa-solid fa-laptop text-blue-400 mr-1.5"></i> IT
+                    Provisioning (Laptop & SAP ID)</span
+                  >
+                  <span
+                    id="task-tag-it"
+                    class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800"
+                    >DONE</span
+                  >
+                </div>
+                <div
+                  class="flex items-center justify-between font-semibold border-t border-slate-800 pt-1.5"
+                >
+                  <span class="text-slate-300"
+                    ><i
+                      class="fa-solid fa-file-shield text-indigo-400 mr-1.5"
+                    ></i>
+                    Statutory Compliance (I-9 / Legal ID)</span
+                  >
+                  <span
+                    id="task-tag-hr"
+                    class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800"
+                    >DONE</span
+                  >
+                </div>
+                <div
+                  class="flex items-center justify-between font-semibold border-t border-slate-800 pt-1.5"
+                >
+                  <span class="text-slate-300"
+                    ><i class="fa-solid fa-id-badge text-amber-400 mr-1.5"></i>
+                    Facilities (Security Access Badge)</span
+                  >
+                  <span
+                    id="task-tag-fac"
+                    class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800"
+                    >DONE</span
+                  >
+                </div>
+                <div
+                  class="flex items-center justify-between font-semibold border-t border-slate-800 pt-1.5"
+                >
+                  <span class="text-slate-300"
+                    ><i
+                      class="fa-solid fa-user-group text-emerald-400 mr-1.5"
+                    ></i>
+                    Manager Alignment (Buddy & 30D Plan)</span
+                  >
+                  <span
+                    id="task-tag-mgr"
+                    class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800"
+                    >DONE</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- SUBTAB: EMPLOYEE CENTRAL PROFILE -->
+            <div
+              id="subtab-view-profile"
+              class="hidden space-y-2 text-xs font-mono"
+            >
+              <div
+                class="bg-[#12171d] p-3 rounded-lg border border-[#2f3846] space-y-1.5 text-[11px]"
+              >
+                <div class="flex justify-between">
+                  <span>SuccessFactors User ID:</span
+                  ><span id="profile-pernr" class="text-slate-200"
+                    >E-10401</span
+                  >
+                </div>
+                <div class="flex justify-between">
+                  <span>Target Entity / Hub:</span
+                  ><span id="profile-hub" class="text-slate-200"
+                    >Dallas Technology Center</span
+                  >
+                </div>
+                <div class="flex justify-between">
+                  <span>Legal Status:</span
+                  ><span class="text-emerald-400">Active Shell (EC-PER01)</span>
+                </div>
+                <div
+                  class="flex justify-between border-t border-slate-800 pt-1 font-bold"
+                >
+                  <span class="text-slate-300">Gating Status:</span>
+                  <span id="profile-gating" class="text-emerald-400"
+                    >PASSED MANDATORY GATES</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- ERROR BANNER -->
+            <div
+              id="validation-box"
+              class="hidden p-3 bg-rose-950/90 border border-rose-500 rounded-xl text-xs text-rose-200 flex items-start gap-2.5"
+            >
+              <i
+                class="fa-solid fa-triangle-exclamation text-base text-rose-400 shrink-0 mt-0.5"
+              ></i>
+              <span id="validation-box-msg"></span>
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="pt-2 border-t border-[#2f3846] flex flex-wrap gap-2">
+              <button
+                onclick="openEscalateDialog()"
+                class="flex-1 min-w-[90px] bg-amber-950/60 hover:bg-amber-700 text-amber-200 hover:text-white border border-amber-700 text-xs py-2.5 px-3 rounded-lg font-bold transition flex items-center justify-center gap-1.5"
+              >
+                <i class="fa-solid fa-triangle-exclamation"></i> Escalate Dept
+              </button>
+              <button
+                onclick="executeAction('EXPEDITE')"
+                class="flex-1 min-w-[90px] bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs py-2.5 px-3 rounded-lg font-bold transition flex items-center justify-center gap-1.5"
+              >
+                <i class="fa-solid fa-truck-fast text-blue-400"></i> Expedite IT
+              </button>
+              <button
+                onclick="executeAction('CLEAR')"
+                class="flex-1 min-w-[130px] bg-emerald-600 hover:bg-emerald-500 text-white text-xs py-2.5 px-4 rounded-lg font-black tracking-wide shadow-lg shadow-emerald-950/80 transition flex items-center justify-center gap-1.5"
+              >
+                <i class="fa-solid fa-circle-check"></i> Clear for Day One
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- AUDIT TRAIL LOG -->
+        <section class="lg:col-span-12 fiori-panel p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3
+              class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2"
+            >
+              <i class="fa-solid fa-fingerprint text-indigo-400"></i> Onboarding
+              Gating Audit Log (SOX Table ONB2_AUDIT)
+            </h3>
+            <span class="text-[10px] text-slate-400 font-mono"
+              >Immutable Compliance Log • Coordinator: ONB_LEAD_01</span
+            >
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead
+                class="bg-[#151a22] text-slate-400 border-b border-[#2f3846] uppercase tracking-wider font-bold"
+              >
+                <tr>
+                  <th class="py-2.5 px-3">Timestamp</th>
+                  <th class="py-2.5 px-3">PERNR</th>
+                  <th class="py-2.5 px-3">Action Executed</th>
+                  <th class="py-2.5 px-3">Coordinator ID</th>
+                  <th class="py-2.5 px-3 text-center">Risk Score</th>
+                  <th class="py-2.5 px-3">Clearance Artifact / Notes</th>
+                </tr>
+              </thead>
+              <tbody
+                id="audit-trail-body"
+                class="divide-y divide-[#27303c] text-slate-300 font-mono text-[11px]"
+              >
+                <tr>
+                  <td class="py-2.5 px-3 text-slate-500" colspan="6">
+                    No onboarding gating actions logged yet in current session.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- WHAT-IF SIMULATION -->
+      <div
+        id="view-simulation"
+        class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6"
+      >
+        <div class="lg:col-span-7 fiori-panel p-6 space-y-6">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-blue-400"></i> Dynamic
+              Onboarding Parameter Simulator
+            </h3>
+            <p class="text-xs text-slate-400">
+              Model how task completion rates, days to start, and department
+              SLAs impact Day-One readiness.
+            </p>
+          </div>
+
+          <div class="space-y-5 text-xs">
+            <div>
+              <div class="flex justify-between font-bold mb-1.5">
+                <span class="text-slate-300"
+                  >Days Remaining Until Start Date:</span
+                >
+                <span
+                  id="sim-days-display"
+                  class="text-blue-400 font-mono text-sm"
+                  >3 Days</span
+                >
+              </div>
+              <input
+                type="range"
+                id="sim-days-val"
+                min="1"
+                max="14"
+                step="1"
+                value="3"
+                oninput="runSimulation()"
+                class="w-full"
+              />
+            </div>
+
+            <div>
+              <div class="flex justify-between font-bold mb-1.5">
+                <span class="text-slate-300"
+                  >Mandatory Gating Tasks Completed:</span
+                >
+                <span
+                  id="sim-tasks-display"
+                  class="text-emerald-400 font-mono text-sm"
+                  >2 of 4 Tasks</span
+                >
+              </div>
+              <input
+                type="range"
+                id="sim-tasks-val"
+                min="0"
+                max="4"
+                step="1"
+                value="2"
+                oninput="runSimulation()"
+                class="w-full"
+              />
+            </div>
+
+            <div>
+              <div class="flex justify-between font-bold mb-1.5">
+                <span class="text-slate-300"
+                  >IT Hardware Provisioning Lead Time:</span
+                >
+                <span
+                  id="sim-it-display"
+                  class="text-amber-400 font-mono text-sm"
+                  >Pending (2 Days Lag)</span
+                >
+              </div>
+              <input
+                type="range"
+                id="sim-it-val"
+                min="0"
+                max="5"
+                step="1"
+                value="2"
+                oninput="runSimulation()"
+                class="w-full"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="lg:col-span-5 fiori-panel p-6 flex flex-col justify-between space-y-4"
+        >
+          <div>
+            <h4
+              class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3"
+            >
+              Simulated AI Readiness Output
+            </h4>
+            <div
+              class="p-5 bg-[#12171d] rounded-xl border border-[#2f3846] space-y-4 shadow-inner"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-400 font-bold"
+                  >Predicted Failure Risk:</span
+                >
+                <span
+                  id="sim-score-badge"
+                  class="text-2xl font-black font-mono text-rose-400"
+                  >78 / 100</span
+                >
+              </div>
+              <div
+                class="flex items-center justify-between border-t border-slate-800 pt-3"
+              >
+                <span class="text-xs text-slate-400 font-bold"
+                  >Prescribed Action:</span
+                >
+                <span
+                  id="sim-action-badge"
+                  class="text-xs font-black px-3.5 py-1.5 rounded-lg bg-amber-600 text-white shadow-md"
+                  >ESCALATE</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="p-4 bg-blue-950/40 border border-blue-700/50 rounded-xl text-xs text-blue-200 leading-relaxed"
+          >
+            <i class="fa-solid fa-circle-info text-blue-400 mr-1.5"></i>
+            <strong>Governance Rule:</strong> Day-One clearance is physically
+            gated on mandatory statutory and IT provisioning tasks[cite: 1].
+          </div>
+        </div>
+      </div>
+
+      <!-- EXECUTIVE ANALYTICS -->
+      <div
+        id="view-analytics"
+        class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6"
+      >
+        <div class="lg:col-span-6 fiori-panel p-6 space-y-4">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-chart-column text-blue-400"></i> Departmental
+            SLA Bottleneck Pareto
+          </h3>
+          <div class="h-64 relative">
+            <canvas id="chart-bottleneck"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 fiori-panel p-6 space-y-4">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-chart-line text-emerald-400"></i> Day-One
+            Readiness Rate Trajectory
+          </h3>
+          <div class="h-64 relative">
+            <canvas id="chart-readiness"></canvas>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- JAVASCRIPT APP ENGINE -->
+    <script>
+      const HIRES = [
+        {
+          pernr: 'E-10401',
+          full_name: 'Marcus Vance',
+          department: 'Engineering',
+          job_title: 'Senior Cloud Architect',
+          location_hub: 'Dallas Hub',
+          start_date: '2026-09-01',
+          days_to_start: 7,
+          completed_mandatory: 4,
+          total_mandatory: 4,
+          it_status: 'DONE',
+          hr_status: 'DONE',
+          fac_status: 'DONE',
+          mgr_status: 'DONE',
+          status: 'CLEARED',
+        },
+        {
+          pernr: 'E-10402',
+          full_name: 'Elena Rostova',
+          department: 'Data & Analytics',
+          job_title: 'Lead ML Engineer',
+          location_hub: 'New York',
+          start_date: '2026-08-28',
+          days_to_start: 3,
+          completed_mandatory: 2,
+          total_mandatory: 4,
+          it_status: 'PENDING',
+          hr_status: 'DONE',
+          fac_status: 'PENDING',
+          mgr_status: 'DONE',
+          status: 'BLOCKED',
+        },
+        {
+          pernr: 'E-10403',
+          full_name: 'Kavita Patel',
+          department: 'Product Management',
+          job_title: 'Senior Product Owner',
+          location_hub: 'San Jose',
+          start_date: '2026-08-30',
+          days_to_start: 5,
+          completed_mandatory: 3,
+          total_mandatory: 4,
+          it_status: 'PENDING',
+          hr_status: 'DONE',
+          fac_status: 'DONE',
+          mgr_status: 'DONE',
+          status: 'AT_RISK',
+        },
+        {
+          pernr: 'E-10404',
+          full_name: "Liam O'Connor",
+          department: 'Cybersecurity',
+          job_title: 'SecOps Specialist',
+          location_hub: 'Chicago',
+          start_date: '2026-08-27',
+          days_to_start: 2,
+          completed_mandatory: 1,
+          total_mandatory: 4,
+          it_status: 'PENDING',
+          hr_status: 'PENDING',
+          fac_status: 'DONE',
+          mgr_status: 'PENDING',
+          status: 'BLOCKED',
+        },
+        {
+          pernr: 'E-10405',
+          full_name: 'Sophia Chen',
+          department: 'Corporate Finance',
+          job_title: 'Financial Analyst',
+          location_hub: 'New York',
+          start_date: '2026-09-03',
+          days_to_start: 9,
+          completed_mandatory: 4,
+          total_mandatory: 4,
+          it_status: 'DONE',
+          hr_status: 'DONE',
+          fac_status: 'DONE',
+          mgr_status: 'DONE',
+          status: 'CLEARED',
+        },
+        {
+          pernr: 'E-10406',
+          full_name: 'Tariq Mansoor',
+          department: 'Cloud Infrastructure',
+          job_title: 'DevOps Engineer',
+          location_hub: 'Dallas Hub',
+          start_date: '2026-08-29',
+          days_to_start: 4,
+          completed_mandatory: 3,
+          total_mandatory: 4,
+          it_status: 'PENDING',
+          hr_status: 'DONE',
+          fac_status: 'DONE',
+          mgr_status: 'DONE',
+          status: 'AT_RISK',
+        },
+        {
+          pernr: 'E-10407',
+          full_name: 'Chloe Bennett',
+          department: 'Legal & Compliance',
+          job_title: 'Corporate Counsel',
+          location_hub: 'Atlanta',
+          start_date: '2026-08-26',
+          days_to_start: 1,
+          completed_mandatory: 2,
+          total_mandatory: 4,
+          it_status: 'PENDING',
+          hr_status: 'PENDING',
+          fac_status: 'DONE',
+          mgr_status: 'DONE',
+          status: 'BLOCKED',
+        },
+        {
+          pernr: 'E-10408',
+          full_name: 'Devon Brooks',
+          department: 'Digital Marketing',
+          job_title: 'Growth Marketing Lead',
+          location_hub: 'San Jose',
+          start_date: '2026-09-05',
+          days_to_start: 11,
+          completed_mandatory: 4,
+          total_mandatory: 4,
+          it_status: 'DONE',
+          hr_status: 'DONE',
+          fac_status: 'DONE',
+          mgr_status: 'DONE',
+          status: 'CLEARED',
+        },
+        {
+          pernr: 'E-10409',
+          full_name: 'Ananya Sharma',
+          department: 'Customer Success',
+          job_title: 'Enterprise CS Lead',
+          location_hub: 'Chicago',
+          start_date: '2026-08-31',
+          days_to_start: 6,
+          completed_mandatory: 3,
+          total_mandatory: 4,
+          it_status: 'DONE',
+          hr_status: 'PENDING',
+          fac_status: 'DONE',
+          mgr_status: 'DONE',
+          status: 'AT_RISK',
+        },
+        {
+          pernr: 'E-10410',
+          full_name: 'Carlos Mendez',
+          department: 'Global Supply Chain',
+          job_title: 'Procurement Specialist',
+          location_hub: 'Dallas Hub',
+          start_date: '2026-08-27',
+          days_to_start: 2,
+          completed_mandatory: 1,
+          total_mandatory: 4,
+          it_status: 'PENDING',
+          hr_status: 'PENDING',
+          fac_status: 'PENDING',
+          mgr_status: 'DONE',
+          status: 'BLOCKED',
+        },
+        {
+          pernr: 'E-10411',
+          full_name: 'Zoe Washington',
+          department: 'Human Resources',
+          job_title: 'Talent Acquisition Lead',
+          location_hub: 'New York',
+          start_date: '2026-09-02',
+          days_to_start: 8,
+          completed_mandatory: 4,
+          total_mandatory: 4,
+          it_status: 'DONE',
+          hr_status: 'DONE',
+          fac_status: 'DONE',
+          mgr_status: 'DONE',
+          status: 'CLEARED',
+        },
+        {
+          pernr: 'E-10412',
+          full_name: 'Vikram Malhotra',
+          department: 'Enterprise Sales',
+          job_title: 'Strategic Account Exec',
+          location_hub: 'San Jose',
+          start_date: '2026-08-29',
+          days_to_start: 4,
+          completed_mandatory: 2,
+          total_mandatory: 4,
+          it_status: 'PENDING',
+          hr_status: 'DONE',
+          fac_status: 'PENDING',
+          mgr_status: 'DONE',
+          status: 'AT_RISK',
+        },
+        {
+          pernr: 'E-10413',
+          full_name: 'Rachel Goldberg',
+          department: 'UX & Design',
+          job_title: 'Staff Design Architect',
+          location_hub: 'Chicago',
+          start_date: '2026-08-26',
+          days_to_start: 1,
+          completed_mandatory: 1,
+          total_mandatory: 4,
+          it_status: 'PENDING',
+          hr_status: 'PENDING',
+          fac_status: 'PENDING',
+          mgr_status: 'PENDING',
+          status: 'BLOCKED',
+        },
+        {
+          pernr: 'E-10414',
+          full_name: 'Henrik Larsson',
+          department: 'Engineering',
+          job_title: 'Embedded Systems Lead',
+          location_hub: 'Dallas Hub',
+          start_date: '2026-09-04',
+          days_to_start: 10,
+          completed_mandatory: 4,
+          total_mandatory: 4,
+          it_status: 'DONE',
+          hr_status: 'DONE',
+          fac_status: 'DONE',
+          mgr_status: 'DONE',
+          status: 'CLEARED',
+        },
+        {
+          pernr: 'E-10415',
+          full_name: 'Amina Diallo',
+          department: 'Data & Analytics',
+          job_title: 'Data Platform Engineer',
+          location_hub: 'Atlanta',
+          start_date: '2026-08-30',
+          days_to_start: 5,
+          completed_mandatory: 3,
+          total_mandatory: 4,
+          it_status: 'PENDING',
+          hr_status: 'DONE',
+          fac_status: 'DONE',
+          mgr_status: 'DONE',
+          status: 'AT_RISK',
+        },
+      ];
+
+      let selectedPernr = HIRES[0].pernr;
+      let auditLog = [];
+
+      function calculateGroundedRisk(h) {
+        const incomplete = h.total_mandatory - h.completed_mandatory;
+        let score = Math.min(
+          100,
+          Math.max(
+            5,
+            Math.round(
+              incomplete * 22 +
+                (10 - Math.min(10, h.days_to_start)) * 4.5 +
+                (h.it_status === 'PENDING' ? 15 : 0) +
+                (h.hr_status === 'PENDING' ? 12 : 0)
+            )
+          )
+        );
+
+        let action = 'CLEAR';
+        let drivers = [];
+
+        if (h.completed_mandatory === h.total_mandatory) {
+          action = 'CLEAR';
+          score = Math.min(score, 20);
+          drivers = [
+            'All 4 mandatory gating tasks (IT, HR Compliance, Facilities, Manager) verified complete.',
+            'Hardware dispatch confirmed; single sign-on security profile active.',
+            'Cleared to issue digital Day-One Welcome Pass.',
+          ];
+        } else if (h.days_to_start <= 2 || score >= 75) {
+          action = 'ESCALATE';
+          drivers = [
+            `${incomplete} mandatory gating tasks incomplete with only ${h.days_to_start} days to start date.`,
+            h.it_status === 'PENDING'
+              ? 'IT Hardware provisioning incomplete (Courier turnaround at risk).'
+              : 'Statutory I-9 legal verification unposted.',
+            'Mandatory Day-One gating breached. Escalate to Department Head immediately.',
+          ];
+        } else {
+          action = 'EXPEDITE';
+          drivers = [
+            `${incomplete} mandatory task pending with ${h.days_to_start} days remaining.`,
+            'Proactive window open: trigger automated priority webhook to task owners.',
+            'On track for on-time clearance upon IT courier dispatch confirmation.',
+          ];
+        }
+
+        return { score, action, drivers };
+      }
+
+      function renderSummaryMetrics() {
+        const cleared = HIRES.filter((h) => h.status === 'CLEARED').length;
+        const atRisk = HIRES.filter(
+          (h) => h.status !== 'CLEARED' && h.days_to_start <= 5
+        ).length;
+        const itBacklog = HIRES.filter((h) => h.it_status === 'PENDING').length;
+        const rate = Math.round((cleared / HIRES.length) * 100);
+
+        document.getElementById('kpi-readiness-rate').textContent = rate + '%';
+        document.getElementById(
+          'kpi-cleared-count'
+        ).innerHTML = `<i class="fa-solid fa-user-check"></i> ${cleared} of ${HIRES.length} hires fully ready`;
+        document.getElementById('kpi-atrisk-count').textContent =
+          atRisk + ' Hires';
+        document.getElementById('kpi-it-backlog').textContent =
+          itBacklog + ' Laptops';
+        document.getElementById('badge-open-orders').textContent = HIRES.filter(
+          (h) => h.status !== 'CLEARED'
+        ).length;
+      }
+
+      function renderTable() {
+        const query = document
+          .getElementById('search-input')
+          .value.toLowerCase();
+        const risk = document.getElementById('filter-risk').value;
+        const tbody = document.getElementById('orders-table-body');
+        tbody.innerHTML = '';
+
+        const filtered = HIRES.filter((h) => {
+          const ai = calculateGroundedRisk(h);
+          const matchesRisk =
+            risk === 'ALL' ||
+            (risk === 'LOW' && ai.score < 30) ||
+            (risk === 'MEDIUM' && ai.score >= 30 && ai.score < 55) ||
+            (risk === 'HIGH' && ai.score >= 55 && ai.score < 75) ||
+            (risk === 'CRITICAL' && ai.score >= 75);
+          const matchesQuery =
+            h.pernr.toLowerCase().includes(query) ||
+            h.full_name.toLowerCase().includes(query) ||
+            h.department.toLowerCase().includes(query);
+          return matchesRisk && matchesQuery;
+        });
+
+        filtered.forEach((h) => {
+          const ai = calculateGroundedRisk(h);
+          const isSelected = h.pernr === selectedPernr;
+          const statusColor =
+            h.status === 'CLEARED'
+              ? 'bg-emerald-900 text-emerald-300 border-emerald-700'
+              : h.status === 'BLOCKED'
+              ? 'bg-rose-900 text-rose-300 border-rose-700'
+              : 'bg-amber-900 text-amber-300 border-amber-700';
+
+          const tr = document.createElement('tr');
+          tr.className = `cursor-pointer transition-colors ${
+            isSelected
+              ? 'bg-blue-950/70 border-l-4 border-blue-500'
+              : 'hover:bg-[#202732]'
+          }`;
+          tr.onclick = () => selectHire(h.pernr);
+          tr.innerHTML = `
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-slate-200">${h.full_name}</div>
+            <div class="text-[11px] text-slate-400 font-mono">${h.pernr} • ${
+            h.department
+          }</div>
+          </td>
+          <td class="py-2.5 px-3 text-right font-mono text-slate-200">${
+            h.start_date
+          }</td>
+          <td class="py-2.5 px-2 text-center font-mono ${
+            h.days_to_start <= 2
+              ? 'text-rose-400 font-bold'
+              : h.days_to_start <= 5
+              ? 'text-amber-400 font-bold'
+              : 'text-slate-400'
+          }">${h.days_to_start}d</td>
+          <td class="py-2.5 px-2 text-center font-mono font-bold ${
+            h.completed_mandatory === h.total_mandatory
+              ? 'text-emerald-400'
+              : 'text-amber-400'
+          }">${h.completed_mandatory}/${h.total_mandatory}</td>
+          <td class="py-2.5 px-2 text-center font-mono font-bold ${
+            ai.score > 70
+              ? 'text-rose-400'
+              : ai.score > 40
+              ? 'text-amber-400'
+              : 'text-emerald-400'
+          }">${ai.score}</td>
+          <td class="py-2.5 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusColor}">${
+            h.status
+          }</span>
+          </td>
+        `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function selectHire(pernr) {
+        selectedPernr = pernr;
+        document.getElementById('validation-box').classList.add('hidden');
+        renderTable();
+        renderInspector();
+      }
+
+      function renderInspector() {
+        const h = HIRES.find((item) => item.pernr === selectedPernr);
+        if (!h) return;
+
+        const ai = calculateGroundedRisk(h);
+
+        document.getElementById('detail-pernr').textContent = h.pernr;
+        document.getElementById('detail-dept').textContent = h.department;
+        document.getElementById('detail-name').textContent = h.full_name;
+        document.getElementById('detail-role').textContent = h.job_title;
+        document.getElementById('detail-start-date').textContent = h.start_date;
+        document.getElementById('detail-days-left').textContent =
+          h.days_to_start + ' Days';
+        document.getElementById('detail-hub-label').textContent =
+          'Hub: ' + h.location_hub;
+
+        const pct = Math.round(
+          (h.completed_mandatory / h.total_mandatory) * 100
+        );
+        document.getElementById(
+          'detail-gate-label'
+        ).textContent = `Mandatory Gating Completion: ${h.completed_mandatory} of ${h.total_mandatory} (${pct}%)`;
+
+        const bar = document.getElementById('detail-progress-bar');
+        bar.style.width = pct + '%';
+        bar.className = `h-full transition-all duration-500 rounded-full ${
+          pct === 100
+            ? 'bg-emerald-500'
+            : pct >= 50
+            ? 'bg-amber-500'
+            : 'bg-rose-500'
+        }`;
+
+        document.getElementById('detail-it-status').textContent = h.it_status;
+        document.getElementById('detail-it-status').className =
+          h.it_status === 'DONE'
+            ? 'text-emerald-400 font-bold'
+            : 'text-rose-400 font-bold';
+        document.getElementById('detail-hr-status').textContent = h.hr_status;
+        document.getElementById('detail-hr-status').className =
+          h.hr_status === 'DONE'
+            ? 'text-emerald-400 font-bold'
+            : 'text-rose-400 font-bold';
+
+        // Task Tags
+        ['it', 'hr', 'fac', 'mgr'].forEach((cat) => {
+          const val = h[cat + '_status'];
+          const el = document.getElementById(`task-tag-${cat}`);
+          el.textContent = val;
+          el.className = `px-2 py-0.5 rounded text-[10px] font-bold border ${
+            val === 'DONE'
+              ? 'bg-emerald-950 text-emerald-300 border-emerald-800'
+              : 'bg-rose-950 text-rose-300 border-rose-800'
+          }`;
+        });
+
+        // Profile Subtab
+        document.getElementById('profile-pernr').textContent = h.pernr;
+        document.getElementById('profile-hub').textContent =
+          h.location_hub + ' (' + h.department + ')';
+        document.getElementById('profile-gating').textContent =
+          h.completed_mandatory === h.total_mandatory
+            ? 'PASSED ALL GATES'
+            : 'GATING BLOCKED';
+        document.getElementById('profile-gating').className =
+          h.completed_mandatory === h.total_mandatory
+            ? 'text-emerald-400 font-bold'
+            : 'text-rose-400 font-bold';
+
+        // AI Output
+        document.getElementById(
+          'detail-ai-score'
+        ).textContent = `Risk: ${ai.score}/100`;
+        const actionBadge = document.getElementById('detail-ai-action');
+        actionBadge.textContent = ai.action;
+        actionBadge.className = `text-xs font-black px-3 py-1 rounded tracking-wider shadow ${
+          ai.action === 'CLEAR'
+            ? 'bg-emerald-600 text-white'
+            : ai.action === 'ESCALATE'
+            ? 'bg-amber-600 text-white'
+            : 'bg-blue-600 text-white'
+        }`;
+
+        const ul = document.getElementById('detail-ai-drivers');
+        ul.innerHTML = '';
+        ai.drivers.forEach((d) => {
+          const li = document.createElement('li');
+          li.textContent = d;
+          ul.appendChild(li);
+        });
+      }
+
+      function setInspectorSubTab(subtab) {
+        ['general', 'tasks', 'profile'].forEach((t) => {
+          document.getElementById(`subtab-view-${t}`).classList.add('hidden');
+          document.getElementById(`detail-subtab-${t}`).className =
+            'pb-2 text-slate-400 hover:text-slate-200';
+        });
+
+        document
+          .getElementById(`subtab-view-${subtab.toLowerCase()}`)
+          .classList.remove('hidden');
+        document.getElementById(
+          `detail-subtab-${subtab.toLowerCase()}`
+        ).className = 'pb-2 text-blue-400 tab-selected';
+      }
+
+      function executeAction(type, note = '') {
+        const h = HIRES.find((item) => item.pernr === selectedPernr);
+        const valBox = document.getElementById('validation-box');
+        const valMsg = document.getElementById('validation-box-msg');
+        valBox.classList.add('hidden');
+
+        if (type === 'CLEAR' && h.completed_mandatory < h.total_mandatory) {
+          valMsg.textContent = `[SAP-ONB-E01] Mandatory Gate Failure: ${
+            h.total_mandatory - h.completed_mandatory
+          } mandatory tasks pending. Day-One clearance prohibited.`;
+          valBox.classList.remove('hidden');
+          displayToastNotification(
+            'Mandatory gating barrier BR-02 triggered',
+            'error'
+          );
+          return;
+        }
+
+        h.status =
+          type === 'CLEAR'
+            ? 'CLEARED'
+            : type === 'EXPEDITE'
+            ? 'AT_RISK'
+            : 'BLOCKED';
+        if (type === 'EXPEDITE') {
+          h.it_status = 'DONE';
+          h.completed_mandatory = Math.min(
+            h.total_mandatory,
+            h.completed_mandatory + 1
+          );
+        }
+
+        const auditEntry = {
+          time: new Date().toLocaleTimeString(),
+          pernr: h.pernr,
+          action: type,
+          user: 'ONB_LEAD_01',
+          score: calculateGroundedRisk(h).score,
+          note:
+            note ||
+            (type === 'CLEAR'
+              ? 'Digital Welcome Pass 9012 issued; EC Status Active'
+              : type === 'EXPEDITE'
+              ? 'High-priority IT courier webhook dispatched'
+              : 'Escalated to Department Head'),
+        };
+        auditLog.unshift(auditEntry);
+        renderAuditLog();
+
+        displayToastNotification(
+          `Hire ${h.pernr}: Action executed successfully.`,
+          type === 'CLEAR' ? 'success' : 'warning'
+        );
+        renderSummaryMetrics();
+        renderTable();
+        renderInspector();
+      }
+
+      function renderAuditLog() {
+        const tbody = document.getElementById('audit-trail-body');
+        tbody.innerHTML = '';
+        auditLog.forEach((log) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+          <td class="py-2.5 px-3 text-slate-400">${log.time}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-200">${log.pernr}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+            log.action === 'CLEAR'
+              ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+              : log.action === 'EXPEDITE'
+              ? 'bg-blue-950 text-blue-300 border border-blue-800'
+              : 'bg-amber-950 text-amber-300 border border-amber-800'
+          }">${log.action}</span></td>
+          <td class="py-2.5 px-3 text-slate-300">${log.user}</td>
+          <td class="py-2.5 px-3 font-bold text-center">${log.score}</td>
+          <td class="py-2.5 px-3 text-slate-400 truncate max-w-[220px]">${
+            log.note
+          }</td>
+        `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function openEscalateDialog() {
+        document.getElementById('escalate-modal').classList.remove('hidden');
+      }
+      function closeEscalateDialog() {
+        document.getElementById('escalate-modal').classList.add('hidden');
+      }
+      function commitEscalation() {
+        const dept = document.getElementById('modal-escalate-dept').value;
+        const notes = document.getElementById('modal-escalate-notes').value;
+        closeEscalateDialog();
+        executeAction(
+          'ESCALATE',
+          `${dept} - ${notes || 'Immediate priority turnaround required'}`
+        );
+      }
+
+      function runSimulation() {
+        const days = parseInt(document.getElementById('sim-days-val').value);
+        const tasks = parseInt(document.getElementById('sim-tasks-val').value);
+        const itLag = parseInt(document.getElementById('sim-it-val').value);
+
+        document.getElementById('sim-days-display').textContent =
+          days + ' Days';
+        document.getElementById('sim-tasks-display').textContent =
+          tasks + ' of 4 Tasks';
+        document.getElementById('sim-it-display').textContent =
+          itLag === 0 ? 'Completed' : `Pending (${itLag} Days Lag)`;
+
+        const mockHire = {
+          total_mandatory: 4,
+          completed_mandatory: tasks,
+          days_to_start: days,
+          it_status: itLag === 0 ? 'DONE' : 'PENDING',
+          hr_status: 'DONE',
+        };
+        const ai = calculateGroundedRisk(mockHire);
+
+        document.getElementById('sim-score-badge').textContent =
+          ai.score + ' / 100';
+        document.getElementById('sim-action-badge').textContent = ai.action;
+        document.getElementById(
+          'sim-action-badge'
+        ).className = `text-xs font-black px-3.5 py-1.5 rounded-lg ${
+          ai.action === 'CLEAR'
+            ? 'bg-emerald-600 text-white'
+            : ai.action === 'ESCALATE'
+            ? 'bg-amber-600 text-white'
+            : 'bg-blue-600 text-white'
+        }`;
+      }
+
+      function displayToastNotification(msg, type = 'success') {
+        const toast = document.getElementById('toast');
+        const icon = document.getElementById('toast-icon');
+        document.getElementById('toast-text').textContent = msg;
+
+        toast.className = `fixed bottom-6 right-6 z-50 px-5 py-3.5 rounded-xl shadow-2xl text-xs font-bold border flex items-center gap-3 transition-all duration-300 ${
+          type === 'success'
+            ? 'bg-emerald-950 border-emerald-500 text-emerald-200'
+            : type === 'warning'
+            ? 'bg-amber-950 border-amber-500 text-amber-200'
+            : 'bg-rose-950 border-rose-500 text-rose-200'
+        }`;
+        icon.className =
+          type === 'success'
+            ? 'fa-solid fa-circle-check text-emerald-400'
+            : type === 'warning'
+            ? 'fa-solid fa-triangle-exclamation text-amber-400'
+            : 'fa-solid fa-circle-xmark text-rose-400';
+
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 3500);
+      }
+
+      function setActiveWorkspace(tab) {
+        const isWorklist = tab === 'WORKLIST';
+        const isSim = tab === 'SIMULATION';
+        const isAnalytics = tab === 'ANALYTICS';
+
+        document
+          .getElementById('view-worklist')
+          .classList.toggle('hidden', !isWorklist);
+        document
+          .getElementById('view-simulation')
+          .classList.toggle('hidden', !isSim);
+        document
+          .getElementById('view-analytics')
+          .classList.toggle('hidden', !isAnalytics);
+
+        document.getElementById(
+          'nav-worklist'
+        ).className = `text-xs px-3.5 py-1.5 rounded font-bold transition flex items-center gap-2 ${
+          isWorklist
+            ? 'bg-[#0070f2] text-white shadow'
+            : 'text-slate-300 hover:text-white'
+        }`;
+        document.getElementById(
+          'nav-simulation'
+        ).className = `text-xs px-3.5 py-1.5 rounded font-bold transition flex items-center gap-2 ${
+          isSim
+            ? 'bg-[#0070f2] text-white shadow'
+            : 'text-slate-300 hover:text-white'
+        }`;
+        document.getElementById(
+          'nav-analytics'
+        ).className = `text-xs px-3.5 py-1.5 rounded font-bold transition flex items-center gap-2 ${
+          isAnalytics
+            ? 'bg-[#0070f2] text-white shadow'
+            : 'text-slate-300 hover:text-white'
+        }`;
+
+        if (isAnalytics) initializeExecutiveAnalytics();
+      }
+
+      let chart1 = null,
+        chart2 = null;
+      function initializeExecutiveAnalytics() {
+        if (chart1) return;
+
+        const ctx1 = document
+          .getElementById('chart-bottleneck')
+          .getContext('2d');
+        chart1 = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: [
+              'IT Hardware',
+              'HR Compliance',
+              'Facilities',
+              'Manager Buddy',
+            ],
+            datasets: [
+              {
+                label: 'Open Task Bottlenecks',
+                data: [9, 4, 2, 1],
+                backgroundColor: ['#f43f5e', '#6366f1', '#f59e0b', '#10b981'],
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { grid: { color: '#2f3846' }, ticks: { color: '#94a3b8' } },
+              y: {
+                title: {
+                  display: true,
+                  text: 'Pending Tasks',
+                  color: '#94a3b8',
+                },
+                grid: { color: '#2f3846' },
+                ticks: { color: '#94a3b8' },
+              },
+            },
+            plugins: { legend: { display: false } },
+          },
+        });
+
+        const ctx2 = document
+          .getElementById('chart-readiness')
+          .getContext('2d');
+        chart2 = new Chart(ctx2, {
+          type: 'line',
+          data: {
+            labels: [
+              'Baseline (Pre-MVP)',
+              'Month 1',
+              'Month 2',
+              'Target Post-MVP',
+            ],
+            datasets: [
+              {
+                label: 'Day-One Readiness Rate (%)',
+                data: [58.0, 74.5, 88.0, 96.5],
+                borderColor: '#0070f2',
+                backgroundColor: 'rgba(0, 112, 242, 0.1)',
+                fill: true,
+                tension: 0.35,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { grid: { color: '#2f3846' }, ticks: { color: '#94a3b8' } },
+              y: {
+                title: { display: true, text: 'Readiness %', color: '#94a3b8' },
+                grid: { color: '#2f3846' },
+                ticks: { color: '#94a3b8' },
+              },
+            },
+          },
+        });
+      }
+
+      renderSummaryMetrics();
+      renderTable();
+      renderInspector();
+    </script>
+  </body>
+</html>
